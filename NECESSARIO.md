@@ -86,6 +86,44 @@ Método: uma pergunta por vez no chat; a resposta entra aqui sem reescrever.
 4. *O que o StratifiedGroupKFold faz?* (explicado no chat antes, com a analogia dos gêmeos) — "ele divide em 5 partes os dados, eiqueta e cada parte ficar com a mesma proporcao de ataques q o total"
    *Falta:* que etiquetas iguais ficam do mesmo lado, e o porquê (o par GET/POST).
 
+### Ponto 4 do Paulo — por que a demo usa outro modelo (26/11)
+
+Mesmo método. Cadeia de perguntas: o modelo aprendeu o normal de qual site? → "loja espanhola";
+português parece normal ou estranho para ele? → primeiro "sim" (errado), depois de ver o dado
+medido (4 casos bloqueados, p = 0,88–0,98) → "estranho".
+
+5. *Por que a demo ao vivo não usa o modelo do CSIC?* — "porque o modelo do csic bloqueava portugues achando que era ataque"
+6. *O que precisa para usar o WAF em outro site?* — "pra ele funcionar em outro site preciso treinar o modelo dnv com os dados daquele site"
+   Fecha o porquê de fundo (o modelo aprende o "normal" de **uma** aplicação). Também responde o ponto 6 do Paulo ("usar em outra aplicação").
+   *Falta:* defeito ou resultado?
+
+### Ponto 5 do Paulo — os ~40% que passaram, a partir de exemplos reais (26/11)
+
+Exemplos de `datasets/CSIC2010/erros_exemplos.csv` (`medir_erros.py`). FN 1: `POST anadir.jsp`,
+"Jamón Ibérico 85 85 Añadir al carrito", p = 0,00. FN 2: `POST registro.jsp`, endereço com
+"Calle *Al c*anar", p = 0,36.
+
+7. *O FN 1 tem algo suspeito? Como o modelo saberia?* — "n tem nada suspeito n, ele n teria como saber pq poder ser uma rua por exc"
+   (Ele misturou o FN 1 com o FN 2, mas a ideia vale para os dois: o valor adulterado tem cara de valor legítimo.) Destino: cap. 5 (discussão dos 40%) e cap. 6 (limitações).
+   *Reescrita por ele, mesma sessão:* "o FN 1 n tem nada de suspeito pq o 85 pode ser preço de algo, ou ate mesmo o numero de uma rua por ex"
+   *Versão final dele, mesma sessão:* "o FN 1 nao tem nada de suspeito porque o 85 pode ser preço de algo, ou ate mesmo o numero de uma rua por exemplo, e para o modelo pegar isso o WAF precisaria saber o preço real que fica no banco de dados da loja ou ate mesmo o numero da rua"
+   *Revisão:* tirar o "ou até mesmo o número da rua" do final (o FN 1 não tem rua, e número de rua não se confere no banco).
+9. *FP 1 (`GET autenticar.jsp`, "entrar mcdonald 8ib6a on Entrar", p = 0,77): por que a senha pareceria estranha?* — "essa senha parece um texto bagunçado de ataque por isso o modelo bloqueou e assemelhou como ataque"
+   *Revisão:* é hipótese, não medição. Escrever "provavelmente", ou medir com `explicacao.py` (SHAP) antes de afirmar. Contraexemplo a explicar: o FP 2 ("Vaciar carrito", p = 1,00) não tem nada bagunçado.
+10. *FP 2 ("Vaciar carrito", p = 1,00): se não foi bagunça, o que mais o modelo olha?* — "a pagina vaciar.jsp quase nunca aparece no normal"
+   *Revisão (conferido em `models/model_metadata.json`):* **errado, o modelo não recebe o path.** As 62 colunas são 9 heurísticas/contexto (comprimento, especiais, keywords SQL/XSS, url-encode, n_parametros, tem_corpo, content_length, n_headers) + 3 de método + 50 TF-IDF de caracteres do `Sentence`. A explicação tem de sair dessas colunas. Também não foi contado quantas vezes `vaciar.jsp` aparece no normal.
+11. *FP 2, segunda tentativa:* — "o comprimento, vaciar carrito é muito curto"
+   *Medido no chat (exploratório, **sem script salvo — não citar ainda**), sobre `csic2010_processado.csv.gz`:* normais com ≤ 14 caracteres = 6; anômalas = 101. O texto exato "Vaciar carrito" aparece 2× normal e 5× anômalo. Para citar: transformar em script de medição.
+12. *FP 1, revisto com exemplos reais de `autenticar.jsp`:* as senhas normais também são bagunçadas? — "todas sao bagunçada". O modelo vê a troca `modo`→`modoA`? — primeiro "consegue" (errado), depois: "sumiu, o modelo nao ve o nome do parametro"
+   **Achado → seção 3 (limitações):** o `Sentence` é só a concatenação dos **valores**; nenhuma das 62 colunas usa o nome do parâmetro (`models/model_metadata.json`). Tampering que muda só o nome fica invisível ao modelo. Na mesma página, normal e tampering ficam parecidos, o que explica FP e FN juntos. *Pendente:* medir quantos dos 5.707 FN são troca de nome (não medido).
+13. *FP 1, versão final dele:* — "porque o modelo nao ve o nome do parametro ai acaba ficando no login a mesma cara ai, e por isso ele fica na duvida e pode acabar barrando um trafego legitimo"
+   *Revisão:* dizer quem fica com a mesma cara (ataque e normal); trocar os "aí". Apoio numérico: p do FP 1 = 0,77, perto do limiar 0,65; 124 dos 184 FP estão em `autenticar.jsp` (`docs/medicoes/erros.md`).
+14. *Pergunta 2 do Paulo: pode usar número do modelo da demo no artigo?* — "nao pq nao foi avaliado e o xss é sintetico"
+15. *Pergunta 1 do Paulo (autoria), versão enviada:* — "Peguei do meu repositório antigo que fiz junto com ajuda do Claude Code e reaproveitei aqui [...] e estou auditando as peças e usei as bibliotecas (FastAPI, scikit-learn, pandas, SHAP), usei tbm o dataset CSIC 2010 e os CSVs da demo / eu decidi usar duas camadas, assinatura primeiro e modelo depois, em vez de só o modelo / fiz a parte da escolha dos dataset CSIC e o recorte do escopo / e tambem a interpretação dos resultados"
+   Destino: declaração de autoria/uso de IA no artigo (conferir a regra da Unimar).
+8. *Para saber que o 85 está errado, o WAF precisaria saber o quê?* — "o preço real do produto no banco de dados da loja"
+   Fecha a discussão dos 40%: o WAF vê só a requisição, não o estado da aplicação. Vai para o cap. 6 como limitação de fundo (defesa contra tampering é validação no servidor, não no WAF). Destino: cap. 5/6 (limitações) e resposta ao Paulo em `docs/artigo/perguntas.md`.
+
 ---
 
 ## 2. Conteúdo levantado, ainda por escrever (eu escrevo)
@@ -228,6 +266,8 @@ o rótulo real do dataset.
 - **O dataset de XSS da demo é sintético** (achado em 25/11). `datasets/XSS/xss_dataset.csv`
   foi gerado por `C:\Dev\Tcc\generate_xss.py`: 12 payloads XSS + 12 frases normais em
   português, sorteadas 1.000 vezes cada. A origem dos CSVs de SQLi da demo é desconhecida.
+  **CONFIRMADO em 26/11:** os três CSVs de SQLi vêm do dataset do Kaggle de Syed Saqlain Hussain. O Pedro abriu a página e leu os valores únicos de `Sentence`: Kaggle 3.951 / 33.726 / 30.873 × locais 3.950 / 33.725 / 30.872 (`pandas nunique`, contado no chat). Diferença constante de 1 nos três (provavelmente linha vazia contada pelo Kaggle). **Falta: o link exato e a data de acesso, para a referência.** O XSS continua sintético (`generate_xss.py`), não vem dali.
+  *Histórico da pista (antes da confirmação):* o Pedro não lembra de onde baixou. No projeto antigo não há link (`C:\Dev\Tcc`: só aparece referência ao CSIC; os arquivos entraram no commit inicial de 28/07 e foram copiados para cá em 12/08). Busca na web: o `SQLiV3.csv` é atribuído a um dataset do Kaggle de Syed Saqlain Hussain. **Falta ele abrir a página do Kaggle e conferir nomes, tamanhos (723.152 / 3.609.808 / 2.317.678 bytes) e colunas (`Sentence,Label`) antes de citar.** O `xss_dataset.csv` (62.945 bytes) bate com o XSS sintético do `generate_xss.py`? Não conferido.
   Nenhum número da demo deve ir para o artigo. O CSIC veio do Kaggle (`ispangler`). *(25/11)*
 - **Normalização diferente no treino e no servidor** (achado em 06/10). O treino usa
   `ingestao_csic.normalizar_payload`, e o `servidor.py` usa a sua própria

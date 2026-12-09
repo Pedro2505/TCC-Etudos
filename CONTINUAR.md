@@ -8,7 +8,22 @@
 
 ---
 
-## ESTADO EM 13/11 — FIM DE SEMANA SEM PC (leia isto primeiro)
+## ESTADO EM 26/11 — RESPOSTAS ÀS 5 PERGUNTAS DO PAULO (leia isto primeiro)
+
+As 5 perguntas estão em `docs/artigo/perguntas.md` (com material conferido abaixo de cada uma).
+Respostas do Pedro, com as palavras dele, em `NECESSARIO.md` §1 (itens 5–14).
+
+- **1. Autoria/IA:** fechada, pronta para enviar. Versão final dele diz que o código antigo foi feito com ajuda do Claude Code, reaproveitado e em auditoria, e lista bibliotecas + datasets. Preparar: "quanto foi o Claude?" (resposta verdadeira: a maior parte) e "por que o CSIC 2010?" (ainda sem resposta dele).
+- **2. Origem dos dados da demo:** **resolvida.** SQLi = Kaggle `syedsaqlainhussain/sql-injection-dataset` (acesso 26/11/2026), confirmado por valores únicos (diferença constante de 1). XSS sintético (`generate_xss.py`). Falta acabamento do texto.
+- **3. Matriz de confusão:** `docs/medicoes/matriz_confusao.png`, pronta.
+- **4. FP/FN:** fechada com exemplos reais. **Achado novo para as limitações:** o modelo não vê o nome do parâmetro (o `Sentence` só tem os valores), e o tampering que troca o nome (`modoA`, `pwdA`) fica invisível. Pendente: medir quantos dos 5.707 FN são desse tipo, e transformar em script a medição exploratória do "Vaciar carrito".
+- **5. Por que a demo usa outro modelo:** fechada (bloqueava português; para outro site, retreinar).
+
+**Próximo:** auditorias pendentes com o passo 4 (nenhuma peça de código tem protocolo completo no `diario.md`). Começar por `assinaturas.py`, que é a decisão que ele declarou como dele.
+
+---
+
+## ESTADO EM 13/11 — FIM DE SEMANA SEM PC
 
 O Pedro fica **sem computador de sex 13/11 a seg 16/11** e vai escrever o artigo na lan
 house, só com o GitHub no navegador. Para isso, em 13/11:
