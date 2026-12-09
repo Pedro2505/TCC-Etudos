@@ -1,6 +1,6 @@
 """
 Script de MEDIÇÃO DE APOIO — escrito pelo Claude (assistente de IA) em 12/11/2026,
-pela exceção do CLAUDE.md ("script de medição de apoio"). Não é peça do TCC: não
+a pedido do autor, como script de medição de apoio. Não é peça do TCC: não
 treina, não decide, não altera nada. Só mede.
 
 Pergunta que ele responde (objetivo específico 7, "tempo de resposta"):

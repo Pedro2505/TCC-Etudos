@@ -1,16 +1,40 @@
-# React + Vite
+# Painel do WAF
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interface em React + Vite para demonstrar o WAF em duas camadas. Tem duas abas:
 
-Currently, two official plugins are available:
+- **Testar ao vivo**: envia valores para as duas rotas vulneráveis de propósito (login, que
+  monta uma query SQL, e comentário, que devolve HTML) e mostra o caminho da requisição:
+  normalização, camada de assinaturas, camada de Machine Learning e o veredito final.
+- **Resultados do modelo**: os números do modelo treinado no CSIC 2010, lidos de
+  `public/resultados.json` (gerado por `exportar_painel.py`). Cada bloco mostra o script de
+  onde o número veio.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Como rodar
 
-## React Compiler
+O servidor precisa estar no ar antes (na raiz do projeto):
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```powershell
+$env:WAF_MODELO='demo'; python servidor.py
+```
 
-## Expanding the Oxlint configuration
+Depois, nesta pasta:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```powershell
+npm install
+npm run dev      # http://localhost:5173
+```
+
+O painel usa o **modelo de demonstração**, não o do CSIC 2010. O cabeçalho mostra qual modelo
+está carregado. Detalhes no [README da raiz](../README.md).
+
+## Estrutura
+
+```
+src/App.jsx                 abas e envio das requisições
+src/components/Console.jsx  campo livre e exemplos prontos
+src/components/Pipeline.jsx caminho da requisição pelas camadas
+src/components/Historico.jsx placar e histórico da sessão
+src/components/Resultados.jsx aba de resultados
+src/lib/baterias.js         exemplos prontos e o resultado esperado de cada um
+src/lib/waf.js              chamadas à API do servidor
+```

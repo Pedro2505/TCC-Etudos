@@ -1,7 +1,6 @@
 """
-COMPARAÇÃO ENTRE ALGORITMOS — objetivo específico 5 da 1ª entrega; ponto 3 do Paulo
-(docs/artigo/paulo.md): "Apresente essa comparação usando as mesmas condições de
-avaliação e justifique a escolha final."
+COMPARAÇÃO ENTRE ALGORITMOS — objetivo específico 5: comparar o Random Forest com
+outros algoritmos nas mesmas condições de avaliação e justificar a escolha final.
 
 Autoria: escrito pelo Claude (assistente de IA) em 25/11/2026, a pedido do Pedro.
 Entra na declaração de uso de IA do artigo.

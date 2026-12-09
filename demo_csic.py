@@ -1,6 +1,6 @@
 """
-DEMONSTRAÇÃO COM O MODELO AVALIADO — ponto 4 do Paulo (docs/artigo/paulo.md):
-"Você também deverá demonstrar o funcionamento do modelo efetivamente avaliado no trabalho."
+DEMONSTRAÇÃO COM O MODELO AVALIADO — mostra o funcionamento do modelo efetivamente
+avaliado no trabalho (o do CSIC 2010), e não o modelo do painel.
 
 Autoria: escrito pelo Claude (assistente de IA) em 25/11/2026, a pedido do Pedro.
 Script de apoio à demonstração: não treina, não decide, não altera models/.
@@ -100,7 +100,7 @@ def main() -> None:
         print()
 
     texto = [
-        '# Demonstração com o modelo avaliado (ponto 4 do Paulo)',
+        '# Demonstração com o modelo avaliado',
         '',
         f'Gerado por `demo_csic.py` contra `python servidor.py` (modelo de `models/`). '
         f'{n} requisições GET reais do CSIC por categoria, semente {SEMENTE}.',

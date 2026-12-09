@@ -1,4 +1,4 @@
-# Ambiente virtual (recriavel via requirements.txt)
+# Ambiente virtual (recriável via requirements.txt)
 venv/
 .venv/
 
@@ -7,41 +7,45 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 
-# Node (frontend, quando chegar a hora)
+# Node (painel em frontend/)
 node_modules/
 dist/
 
-# Artefatos de execucao
+# Logs de execução
 *.log
-# Excecao: logs/ guarda a prova dos numeros do artigo (so contagens e metricas,
-# sem trafego bruto do CSIC). Versionados para consulta longe do PC.
+# Exceção: logs/ guarda a saída das rodadas que geraram os números
+# (só contagens e métricas, sem tráfego bruto do CSIC).
 !logs/*.log
 
-# Arquivos brutos do CSIC 2010 (54 MB, redistribuicao restrita pela fonte).
-# Ficam em disco, fora do versionamento.
+# CSIC 2010: arquivos brutos e derivados (redistribuição restrita pela fonte).
+# Ficam em disco, fora do versionamento; regeráveis por ingestao_csic.py.
 datasets/CSIC2010/*.txt
-# Derivado do CSIC (mesma restricao); regeravel por ingestao_csic.py
+datasets/CSIC2010/*.csv
 datasets/CSIC2010/*.csv.gz
 
-# Datasets de terceiros fora de escopo (decisao de 13/08). Nao redistribuir.
+# Datasets de terceiros usados só pelo modelo de demonstração. Não redistribuir.
 datasets/SQL Injection/
 datasets/XSS/
 
-# Modelos treinados (regeraveis pelo script de treino)
+# Modelos treinados (regeráveis por treino_modelo.py)
 models/**/*.pkl
+
+# Criada pelo servidor.py ao subir
+static/
+
+# Texto do artigo e documentos pessoais: ficam fora do repositório
+docs/artigo/
+*.docx
+*.pdf
+
+# Segredos e configuração local
+.env
+.env.*
+.claude/settings.local.json
 
 # Editores / SO
 .vscode/
 .idea/
+.DS_Store
 Thumbs.db
 desktop.ini
-
-# Capturas do docs/artigo/TCC Modelo.docx (referencia de formatacao)
-image.png
-image copy.png
-
-# Criada pelo servidor.py ao subir (servidor.py:306)
-static/
-
-# Requisicoes brutas dos erros (medir_erros.py): trafego do CSIC, mesma restricao
-datasets/CSIC2010/*.csv

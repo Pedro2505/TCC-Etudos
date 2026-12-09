@@ -54,10 +54,18 @@ O desempenho é o das probabilidades out-of-fold (`docs/medicoes/avaliacao_hibri
 ### Demonstração com o painel (outro modelo)
 
 ```powershell
+# terminal 1, na raiz
 $env:WAF_MODELO='demo'; python servidor.py     # API em http://127.0.0.1:8000
+
+# terminal 2
 cd frontend; npm install; npm run dev          # painel em http://localhost:5173
-python verificar_roteiro.py                    # confere os 26 casos do roteiro
+
+# terminal 3, na raiz, antes de apresentar
+python verificar_roteiro.py                    # confere os 26 exemplos prontos do painel
 ```
+
+A aba **Resultados do modelo** lê `frontend/public/resultados.json`. Se as medições forem
+refeitas, regenere esse arquivo com `python exportar_painel.py`.
 
 > **Atenção: o painel usa outro modelo, e nenhum número do artigo vem dele.** `models/demo/`
 > foi treinado com datasets públicos de SQLi e com um dataset de XSS **sintético**, gerado no
@@ -86,11 +94,12 @@ Todo número do artigo sai de um script deste repositório:
 | Explicabilidade (SHAP) | `explicacao.py` | `docs/shap_explain_report.png` |
 | Figuras do artigo (lê os relatórios acima) | `gerar_graficos.py` ² | `docs/medicoes/figuras/` |
 
-² Escrito com assistente de IA (Claude) a pedido do autor, em 25/11/2026. Usa a mesma
-validação do `treino_modelo.py` e não grava modelo.
-
 ¹ Scripts de medição de apoio escritos com assistente de IA (Claude). Eles não treinam
 nem decidem nada, só medem. O cabeçalho de cada um declara isso.
+
+² Escritos com assistente de IA (Claude) a pedido do autor, em 25/11/2026. O
+`comparar_modelos.py` usa a mesma validação do `treino_modelo.py` e não grava modelo; o
+`gerar_graficos.py` só lê os relatórios de `docs/medicoes/` e desenha as figuras.
 
 ## Estrutura
 
@@ -109,7 +118,6 @@ frontend/              painel React (testar ao vivo, resultados)
 models/                metadados dos modelos (os .pkl ficam fora do Git)
 logs/                  saída de console das rodadas que geraram os números
 docs/medicoes/         todas as medições geradas pelos scripts
-docs/artigo/           o artigo: modelo ABNT da Unimar e a 1ª entrega
 ```
 
 Os scripts ficam na raiz de propósito: eles se importam entre si (`servidor.py` usa

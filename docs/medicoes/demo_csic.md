@@ -1,4 +1,4 @@
-# Demonstração com o modelo avaliado (ponto 4 do Paulo)
+# Demonstração com o modelo avaliado
 
 Gerado por `demo_csic.py` contra `python servidor.py` (modelo de `models/`). 6 requisições GET reais do CSIC por categoria, semente 42.
 

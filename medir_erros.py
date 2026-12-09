@@ -1,9 +1,9 @@
 """
 Script de MEDIÇÃO DE APOIO — escrito pelo Claude (assistente de IA) em 25/11/2026,
-pela exceção do CLAUDE.md ("script de medição de apoio"). Não é peça do TCC: não
+a pedido do autor, como script de medição de apoio. Não é peça do TCC: não
 treina modelo salvo, não decide, não altera models/. Só mede.
 
-Perguntas que ele responde (pontos 5 e 6 do Paulo, docs/artigo/paulo.md):
+Perguntas que ele responde:
     1. Qual é a matriz de confusão das configurações A (assinaturas), B (modelo) e
        C (união)?
     2. Quais requisições legítimas foram bloqueadas (os falsos positivos)?
