@@ -109,11 +109,7 @@ frontend/              painel React (testar ao vivo, resultados)
 models/                metadados dos modelos (os .pkl ficam fora do Git)
 logs/                  saída de console das rodadas que geraram os números
 docs/medicoes/         todas as medições geradas pelos scripts
-docs/artigo/           o artigo: modelo ABNT da Unimar e a 1ª entrega (cap. 1)
-docs/aulas/            material de orientação e estudo (índice em docs/aulas/README.md)
-CONTINUAR.md           ponto de retomada: estado atual e plano dia a dia
-NECESSARIO.md          matéria-prima do artigo: números (com script), decisões, limitações
-ROTEIRO.md, diario.md  plano das 13 etapas e registro das sessões
+docs/artigo/           o artigo: modelo ABNT da Unimar e a 1ª entrega
 ```
 
 Os scripts ficam na raiz de propósito: eles se importam entre si (`servidor.py` usa

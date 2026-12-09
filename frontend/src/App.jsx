@@ -3,7 +3,6 @@ import Cabecalho from './components/Cabecalho';
 import Console from './components/Console';
 import Pipeline from './components/Pipeline';
 import Historico from './components/Historico';
-import ConferirRoteiro from './components/ConferirRoteiro';
 import Resultados from './components/Resultados';
 import { chaveDoCaso } from './lib/resultado';
 import { rolarParaAbas } from './lib/rolar';
@@ -71,7 +70,6 @@ export default function App() {
             <Pipeline r={registros[0]} />
           </Console>
           <Historico registros={registros} onLimpar={() => setRegistros([])} />
-          <ConferirRoteiro onEnviar={enviar} ocupado={ocupado} />
         </>
       )}
       {aba === 'resultados' && <Resultados />}

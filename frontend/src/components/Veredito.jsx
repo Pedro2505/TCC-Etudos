@@ -3,7 +3,7 @@ import { numero } from '../lib/resultado';
 /**
  * Uma linha dizendo o que o WAF fez com a requisição, e quem decidiu.
  *
- * Usado na lista do roteiro, no teste manual e no histórico, para que as três
+ * Usado no teste manual e no histórico, para que as duas
  * partes da tela falem a mesma língua.
  */
 export default function Veredito({ r }) {
