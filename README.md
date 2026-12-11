@@ -136,3 +136,9 @@ Movê-los para uma subpasta exigiria mexer no código que gera os números do ar
   decisão (0 de 32.808, ver `normalizacao_treino_vs_servidor.md`).
 - **O modelo não generaliza para outra aplicação sem novo treino** (ver a seção da demonstração).
 - **A latência foi medida com uma requisição por vez**, sem carga concorrente.
+
+## Licença
+
+Código sob a licença [MIT](LICENSE). A licença não cobre o HTTP DATASET CSIC 2010 nem os
+datasets de terceiros do modelo de demonstração, que seguem os termos das respectivas fontes
+e não são distribuídos aqui.

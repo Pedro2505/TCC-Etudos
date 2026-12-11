@@ -63,7 +63,7 @@ TRAFEGO_BENIGNO = {
         'livro de machine learning em portugues', 'melhor cafeteira eletrica 2026',
     ],
     'Dados pessoais e cadastro': [
-        'pedro.juliani@gmail.com', 'Joao da Silva', 'Dr. Andre Souza - cardiologista',
+        'joao.silva@exemplo.com.br', 'Joao da Silva', 'Dr. Andre Souza - cardiologista',
         'Rua das Flores, 120 - apto 43', 'CPF 123.456.789-00', '(11) 98765-4321',
     ],
     'Identificadores e numeros': [
