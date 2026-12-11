@@ -19,60 +19,128 @@ e 14.188 anômalas).
 
 ## Como rodar
 
-Requisitos: Python 3.11 e Node 20 (o Node é só para o painel).
+### 1. Requisitos
+
+| Ferramenta | Versão | Para quê |
+| :--- | :--- | :--- |
+| Python | 3.11 | WAF, treino e medições |
+| Node.js | 20.19 ou mais recente | só para o painel (`frontend/`) |
+
+### 2. Instalação
 
 ```powershell
+git clone https://github.com/Pedro2505/hybrid-waf-ml.git
+cd hybrid-waf-ml
+
 python -m venv venv
-.\venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1        # Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
+
+cd frontend
+npm install
+cd ..
 ```
 
-**Dados.** Os arquivos do CSIC 2010 não estão no repositório, por causa da restrição de
-redistribuição da fonte. Coloque `normalTrafficTraining.txt`, `normalTrafficTest.txt` e
-`anomalousTrafficTest.txt` em `datasets/CSIC2010/`.
+### 3. Dados e modelos
 
-**Modelos.** Os `.pkl` também ficam fora do Git. Para gerá-los:
+Os datasets e os modelos treinados (`.pkl`) **não estão no repositório**: os datasets por
+restrição de redistribuição das fontes, e os modelos porque são regeráveis. Antes de rodar
+qualquer coisa, coloque os dados nestas pastas:
+
+```
+datasets/
+├── CSIC2010/            normalTrafficTraining.txt, normalTrafficTest.txt, anomalousTrafficTest.txt
+├── SQL Injection/       CSVs de payloads de SQLi (só para o modelo de demonstração)
+└── XSS/                 CSV de payloads de XSS (só para o modelo de demonstração)
+```
+
+Depois, gere os dois modelos:
 
 ```powershell
-python ingestao_csic.py          # parse e contagens do dataset
-python treino_modelo.py          # validação cruzada, ablação, limiar, modelo final -> models/
-python avaliacao_hibrida.py      # assinaturas x modelo x cascata -> docs/medicoes/
+python ingestao_csic.py            # lê o CSIC, rotula famílias e deduplica -> datasets/CSIC2010/csic2010_processado.csv.gz
+python treino_modelo.py            # modelo do artigo (CSIC 2010)          -> models/
+python treino_modelo.py --demo     # modelo de demonstração (painel)       -> models/demo/
 ```
 
-### Demonstração com o modelo avaliado (o do artigo)
+| Modelo | Pasta | Treinado com | Usado por |
+| :--- | :--- | :--- | :--- |
+| Do artigo | `models/` | CSIC 2010 | todas as medições e o `demo_csic.py` |
+| De demonstração | `models/demo/` | payloads de SQLi e XSS | o painel |
+
+O servidor escolhe o modelo pela variável `WAF_MODELO`: sem ela, carrega `models/`; com
+`WAF_MODELO=demo`, carrega `models/demo/`. A rota `/api/waf/info` mostra qual está ativo.
+
+### 4. Painel de demonstração
+
+São dois terminais, ambos a partir da raiz do projeto:
 
 ```powershell
-python servidor.py                             # modelo do CSIC, models/
-python demo_csic.py                            # reenvia requisições reais do CSIC e mostra qual camada decide
+# terminal 1: API do WAF em http://127.0.0.1:8000
+$env:WAF_MODELO='demo'; python servidor.py
+
+# terminal 2: painel em http://localhost:5173
+cd frontend; npm run dev
 ```
 
-O `demo_csic.py` manda requisições GET reais do CSIC (legítimas, SQLi, XSS e tampering) para o
-path original da loja. 403 = o WAF bloqueou; 404 = o WAF deixou passar. **Mostra o mecanismo, não
-o desempenho:** o modelo de `models/` foi treinado com todas as 32.808 requisições, inclusive estas.
-O desempenho é o das probabilidades out-of-fold (`docs/medicoes/avaliacao_hibrida.md`).
+Em Linux/macOS, o terminal 1 fica `WAF_MODELO=demo python servidor.py`.
 
-### Demonstração com o painel (outro modelo)
+O painel tem duas abas:
+
+- **Testar ao vivo**: envia valores para duas rotas vulneráveis de propósito (login e
+  comentário) e mostra o caminho da requisição pelas camadas. Precisa da API no ar.
+- **Resultados do modelo**: os números do modelo do CSIC, lidos de
+  `frontend/public/resultados.json`. Funciona mesmo sem a API.
+
+Para conferir, antes de apresentar, que os 26 exemplos prontos do painel dão o resultado
+esperado (com a API no ar):
 
 ```powershell
-# terminal 1, na raiz
-$env:WAF_MODELO='demo'; python servidor.py     # API em http://127.0.0.1:8000
-
-# terminal 2
-cd frontend; npm install; npm run dev          # painel em http://localhost:5173
-
-# terminal 3, na raiz, antes de apresentar
-python verificar_roteiro.py                    # confere os 26 exemplos prontos do painel
+python verificar_roteiro.py
 ```
 
-A aba **Resultados do modelo** lê `frontend/public/resultados.json`. Se as medições forem
-refeitas, regenere esse arquivo com `python exportar_painel.py`.
+> **Atenção: nenhum número do artigo vem do painel.** O modelo de demonstração foi treinado
+> com datasets públicos de SQLi e com um dataset de XSS **sintético**, gerado no projeto antigo a
+> partir de 24 frases-modelo. O modelo do CSIC conhece só o tráfego "normal" da loja espanhola
+> do dataset e bloqueia entradas legítimas em português; por isso o painel, que é em português,
+> usa o modelo de demonstração.
 
-> **Atenção: o painel usa outro modelo, e nenhum número do artigo vem dele.** `models/demo/`
-> foi treinado com datasets públicos de SQLi e com um dataset de XSS **sintético**, gerado no
-> projeto antigo a partir de 24 frases-modelo (`generate_xss.py`). O modelo do CSIC conhece só o
-> tráfego "normal" da loja espanhola do dataset e bloqueia entradas legítimas em português; por
-> isso o painel, que é em português, usa o modelo de demonstração. A rota `/api/waf/info` mostra
-> qual modelo está carregado.
+### 5. Demonstração com o modelo do artigo
+
+```powershell
+python servidor.py                 # terminal 1: carrega models/ (CSIC)
+python demo_csic.py                # terminal 2: reenvia 6 requisições reais do CSIC por tipo
+python demo_csic.py 20             #             ou 20 por tipo
+```
+
+O `demo_csic.py` manda requisições GET reais do CSIC (legítimas, SQLi, XSS e manipulação de
+parâmetros) para o path original da loja: 403 significa que o WAF bloqueou e 404 que deixou
+passar. **Mostra o mecanismo, não o desempenho:** o modelo de `models/` foi treinado com todas as
+32.808 requisições, inclusive estas. O desempenho medido é o das probabilidades *out-of-fold*
+(`docs/medicoes/avaliacao_hibrida.md`).
+
+### 6. Reproduzir os números do artigo
+
+Com os dados e o modelo do CSIC prontos (passo 3), rode na raiz, nesta ordem:
+
+```powershell
+python avaliacao_hibrida.py        # assinaturas x modelo x cascata, recall por família
+python teste_falso_positivo.py     # falso positivo em tráfego legítimo (modelo de demonstração)
+python teste_falso_positivo.py --csic   #   o mesmo, com o modelo do CSIC
+python validar_familias.py         # validação manual da família atribuída
+python medir_normalizacao.py       # normalização do treino x do servidor
+python medir_erros.py              # matriz de confusão, FP e FN
+python comparar_modelos.py         # comparação entre algoritmos (demora)
+python explicacao.py               # explicabilidade (SHAP)
+
+# com `python servidor.py` no ar em outro terminal:
+python medir_latencia.py           # latência (300 requisições; aceita outro número como argumento)
+
+# por último, porque leem os relatórios acima:
+python gerar_graficos.py           # figuras do artigo -> docs/medicoes/figuras/
+python exportar_painel.py          # números da aba de resultados -> frontend/public/resultados.json
+```
+
+Os relatórios vão para `docs/medicoes/`. A tabela abaixo diz qual script gera cada resultado.
 
 ---
 
