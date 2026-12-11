@@ -1,7 +1,4 @@
-# Dependencias do projeto (lista curada, UTF-8).
-# Substitui o `pip freeze` anterior, que tinha 129 pacotes em UTF-16 (incluindo
-# jupyter e dependencias transitivas irrelevantes) e podia quebrar o pip install.
-# O snapshot completo do ambiente foi preservado em requirements-full.txt.
+# Dependencias do projeto (Python 3.11).
 #
 # Instalacao:  pip install -r requirements.txt
 
@@ -26,9 +23,9 @@ matplotlib==3.11.1
 # --- Scripts de teste ---
 requests==2.34.2
 
-# --- Dependencias transitivas fixadas (06/10) ---
-# Com as versoes mais novas o treino_modelo.py deu segfault intermitente.
-# Estas sao as versoes do ambiente original (C:\Dev\Tcc\venv), que roda estavel.
+# --- Dependencias transitivas fixadas ---
+# Com versoes mais novas o treino_modelo.py teve segfault intermitente;
+# estas sao as versoes estaveis usadas para gerar os resultados.
 threadpoolctl==3.6.0
 numba==0.66.0
 llvmlite==0.48.0
